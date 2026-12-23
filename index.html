@@ -47,6 +47,12 @@ figcaption,.note{font-size:var(--small);margin-top:10px}
 .links a,.foot a{font-weight:600;text-decoration:none;padding:10px 0}
 .links a:hover,.foot a:hover{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
 .btn.small{min-height:46px;padding:0 20px}
+@media (min-width:1101px){
+  .top .brand{margin-right:0}
+  .top .links{flex:1;display:flex;justify-content:space-evenly;gap:0}
+  .top .links a{flex:1 1 auto;text-align:center;padding:12px 0;font-size:1.15rem}
+  .top>.btn{padding-left:44px;padding-right:44px;font-size:1.15rem}
+}
 .menu{display:none;position:relative}
 .menu summary{list-style:none;cursor:pointer;font-weight:600;min-height:46px;display:flex;align-items:center;padding:0 18px;background:var(--ink);color:#fff}
 .menu summary::-webkit-details-marker{display:none}
