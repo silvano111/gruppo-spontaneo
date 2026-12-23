@@ -15,7 +15,7 @@
   --fold:#E3EDF1;
   --small:clamp(.875rem,.85rem + .1vw,.9375rem); --body:clamp(1.0625rem,1rem + .25vw,1.1875rem);
   --lead:clamp(1.25rem,1.1rem + .7vw,1.625rem); --head:clamp(2.5rem,1.2rem + 5vw,5.5rem);
-  --m:clamp(18px,2vw,30px); --gap:clamp(88px,10vw,150px);
+  --m:clamp(18px,2vw,30px); --gap:clamp(72px,6.6vw,104px);
   --out:cubic-bezier(.16,1,.3,1);
 }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -47,12 +47,6 @@ figcaption,.note{font-size:var(--small);margin-top:10px}
 .links a,.foot a{font-weight:600;text-decoration:none;padding:10px 0}
 .links a:hover,.foot a:hover{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
 .btn.small{min-height:46px;padding:0 20px}
-@media (min-width:1101px){
-  .top .brand{margin-right:0}
-  .top .links{flex:1;display:flex;justify-content:space-evenly;gap:0}
-  .top .links a{flex:1 1 auto;text-align:center;padding:12px 0;font-size:1.15rem}
-  .top>.btn{padding-left:44px;padding-right:44px;font-size:1.15rem}
-}
 .menu{display:none;position:relative}
 .menu summary{list-style:none;cursor:pointer;font-weight:600;min-height:46px;display:flex;align-items:center;padding:0 18px;background:var(--ink);color:#fff}
 .menu summary::-webkit-details-marker{display:none}
@@ -217,6 +211,36 @@ footer{padding:0 var(--m) 28px;background:var(--sky)}
 @media (max-width:680px){
   .festa-top figcaption{display:none}
   .storia figure{order:2}
+}
+/* computer: barra piena, apertura che riempie le colonne */
+@media (min-width:1101px){
+  .top{padding:0 0 0 var(--m);gap:clamp(24px,2.4vw,60px);align-items:stretch;height:4.6rem}
+  .top .brand{margin-right:0;font-size:1.2rem;white-space:nowrap}
+  .links,.top>.btn{font-size:1.25rem}
+  .links{flex:1;gap:4px}
+  .links a{flex:1 1 auto;display:flex;align-items:center;justify-content:center;padding:0 .8rem;background:var(--ink);color:#fff;transition:background .18s,color .18s}
+  .links a:hover{background:#fff;color:var(--ink);text-decoration:none}
+  .links a:focus-visible,.top>.btn:focus-visible{outline-color:var(--yellow);outline-offset:-6px}
+  .top>.btn{margin-left:calc(4px - clamp(24px,2.4vw,60px));padding:0 2.6rem;min-height:0;background:var(--yellow);color:var(--ink)}
+  .top>.btn:hover{background:#fff}
+  .hero-grid{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(28px,2.6vw,70px)}
+  .hero-left{container-type:inline-size}
+  .hero .big{width:100%;padding:2.8cqw 5cqw 5.6cqw}
+  h1{font-size:min(13.6cqw,24svh)}
+  .hero-text{margin-top:2cqw}
+  .hero-text .lead{max-width:none;font-size:clamp(1.15rem,2.9cqw,3rem)}
+  .hero-pic{align-self:stretch;position:relative;min-height:0}
+  .hero-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%}
+  .hero-text .when{margin-top:.6rem}.hero-text .acts{margin-top:1rem}
+  .hero{padding-bottom:var(--m)}
+}
+/* schermi molto larghi o browser rimpicciolito: tutto cresce in proporzione */
+@media (min-width:1601px){
+  html{font-size:calc(100vw/100)}
+  :root{--m:2vw;--gap:6vw}
+  .btn{min-height:3.25rem;padding:0 1.6rem}
+  .emblem{width:3rem;height:3.0625rem;background-position:-1.2875rem -.7rem;background-size:18.25rem auto}
+  .acts{gap:1rem 1.75rem;margin-top:1.375rem}
 }
 </style>
 <script>document.documentElement.classList.add('js')</script>
