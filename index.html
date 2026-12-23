@@ -59,7 +59,7 @@ figcaption,.note{font-size:var(--small);margin-top:10px}
 .cloth.open{background:var(--yellow)}
 .cloth.live{background:none}
 .cloth svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1;overflow:visible}
-.cloth .c{fill:#fff}.cloth .f{fill:var(--fold)}
+.cloth .c{fill:#fff}.cloth .p{fill:#EDF4F7}.cloth.open .p{fill:#F1C40F}.cloth .f{fill:var(--fold)}
 .cloth.open .c{fill:var(--yellow)}.cloth.open .f{fill:#EDBE08}
 
 /* apertura */
@@ -68,7 +68,7 @@ figcaption,.note{font-size:var(--small);margin-top:10px}
 h1{font-size:min(7.2vw,14.5svh);line-height:1;text-wrap:nowrap}
 .hero-grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(24px,3vw,48px)}
 .hero .big{width:fit-content;max-width:100%}
-.hero-text{margin-top:clamp(18px,2.6svh,32px)}
+.hero-text{margin-top:clamp(26px,3svh,36px);position:relative;z-index:1}
 .hero-text .lead{max-width:38ch}
 .when{margin-top:14px;font-weight:600}
 .acts{display:flex;flex-wrap:wrap;align-items:center;gap:16px 28px;margin-top:22px}
@@ -174,7 +174,7 @@ footer{padding:0 var(--m) 28px;background:var(--sky)}
 .js .r{transform:translateY(30px)}
 .js .r.in{transform:none;transition:transform .8s var(--out);transition-delay:calc(var(--i,0)*70ms)}
 .js .drop{clip-path:inset(0 -20px 55% -20px)}
-.js .drop.in{clip-path:inset(0 -20px -30px -20px);transition:clip-path 1.1s var(--out);transition-delay:calc(var(--i,0)*80ms)}
+.js .drop.in{clip-path:inset(0 -60px -60px -60px);transition:clip-path 1.1s var(--out);transition-delay:calc(var(--i,0)*80ms)}
 .js .court:not(.in) .ball{transform:translateX(-70vw)}
 
 @media (max-width:1100px){
@@ -227,7 +227,7 @@ footer{padding:0 var(--m) 28px;background:var(--sky)}
   .hero-left{container-type:inline-size}
   .hero .big{width:100%;padding:2.8cqw 5cqw 5.6cqw}
   h1{font-size:min(13.6cqw,24svh)}
-  .hero-text{margin-top:2cqw}
+  .hero-text{margin-top:3.6cqw}
   .hero-text .lead{max-width:none;font-size:clamp(1.15rem,2.9cqw,3rem)}
   .hero-pic{align-self:stretch;position:relative;min-height:0}
   .hero-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%}
@@ -410,33 +410,60 @@ footer{padding:0 var(--m) 28px;background:var(--sky)}
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
-/* Lenzuola: orlo che ondeggia, calcolato in pixel reali */
-const NS = 'http://www.w3.org/2000/svg';
+/* Lenzuola: orlo, lati e pieghe si muovono col vento, col mouse e con lo scorrimento */
+const NS = 'http://www.w3.org/2000/svg', PIEGHE = 5;
 const cloths = $$('[data-cloth]').map((el, n) => {
   const svg = document.createElementNS(NS, 'svg');
   svg.setAttribute('aria-hidden', 'true');
-  const c = document.createElementNS(NS, 'path'), f = document.createElementNS(NS, 'path');
-  c.setAttribute('class', 'c'); f.setAttribute('class', 'f');
-  svg.append(c, f); el.prepend(svg); el.classList.add('live');
-  return { el, c, f, amp: +el.dataset.cloth, seed: n * 1.7, w: 0, h: 0, on: false };
+  const path = cls => { const p = document.createElementNS(NS, 'path'); p.setAttribute('class', cls); svg.append(p); return p; };
+  const k = { el, c: path('c'), p: path('p'), f: path('f'), min: +el.dataset.cloth, seed: n * 1.7, w: 0, h: 0, g: 0, px: 0, on: false };
+  el.prepend(svg); el.classList.add('live');
+  el.addEventListener('pointermove', e => {
+    k.px = e.clientX - el.getBoundingClientRect().left;
+    k.g = Math.min(1, k.g + Math.hypot(e.movementX, e.movementY) / 160);
+  }, { passive: true });
+  return k;
 });
+let raffica = 0, ultimoY = scrollY;
+addEventListener('scroll', () => { raffica = Math.min(1, raffica + Math.abs(scrollY - ultimoY) / 900); ultimoY = scrollY; }, { passive: true });
 function draw(k, t) {
   if (!k.w) return;
-  const hem = x => k.h - k.amp * 1.4 + k.amp * Math.sin(x / (k.w / 9) + t + k.seed) * .7 + k.amp * .4 * Math.sin(x / (k.w / 21) - t * .7);
-  let d = `M0 0H${k.w}V${hem(k.w).toFixed(1)}`;
-  for (let i = 40; i >= 0; i--) { const x = k.w * i / 40; d += `L${x.toFixed(1)} ${hem(x).toFixed(1)}`; }
-  k.c.setAttribute('d', d + 'Z');
-  /* orlo cucito: una fascia che segue il bordo */
-  const pts = Array.from({ length: 41 }, (_, i) => k.w * i / 40), band = Math.max(5, k.amp * .6);
-  k.f.setAttribute('d', 'M' + pts.map(x => `${x.toFixed(1)} ${(hem(x) - band).toFixed(1)}`).join('L') +
-    'L' + pts.reverse().map(x => `${x.toFixed(1)} ${hem(x).toFixed(1)}`).join('L') + 'Z');
+  const { w, h } = k, s = k.seed, amp = Math.max(k.min * 1.4, Math.min(w * .028, 40));
+  const forza = .72 + .28 * Math.sin(t * .45 + s) + raffica * .25;
+  const lato = y => amp * forza * .9 * Math.sin(t * .8 + s) * Math.pow(y / h, 1.6);
+  const hem = x => h - amp * .5 + amp * forza * (.72 * Math.sin(x / w * 8 - t * 1.7 + s) + .28 * Math.sin(x / w * 17 - t * 2.6))
+    + amp * .9 * k.g * Math.exp(-Math.pow((x - k.px) / (w * .16), 2)) * Math.sin(t * 7);
+  const N = 40, sx = lato(h), pt = (x, y) => x.toFixed(1) + ' ' + y.toFixed(1);
+  const orlo = Array.from({ length: N + 1 }, (_, i) => { const x = w * i / N; return [x + sx, hem(x)]; });
+  const lati = [0, .25, .5, .75].map(q => q * h);
+  k.c.setAttribute('d', 'M' + lati.map(y => pt(lato(y), y)).join('L') + 'L' + orlo.map(p => pt(...p)).join('L') +
+    'L' + lati.slice().reverse().map(y => pt(w + lato(y), y)).join('L') + 'Z');
+  /* pieghe: ombre piatte che scendono e si spostano */
+  let d = '';
+  for (let i = 0; i < PIEGHE; i++) {
+    const x0 = w * (i + .5) / PIEGHE, sin = [], des = [];
+    for (let j = 0; j <= 10; j++) {
+      const q = j / 10, x = x0 + w * .035 * forza * Math.sin(q * 3.2 - t * 1.5 + i * 1.9 + s) * (.25 + q) + lato(q * h);
+      const m = w * .021 * (.25 + q) * (1 + .5 * Math.sin(t * 1.1 + i * 2.3));
+      const y = x => j === 10 ? hem(x - sx) - 4 : q * (h - amp * 2);
+      sin.push(pt(x - m, y(x - m))); des.unshift(pt(x + m, y(x + m)));
+    }
+    d += 'M' + sin.concat(des).join('L') + 'Z';
+  }
+  k.p.setAttribute('d', d);
+  const band = Math.max(5, amp * .42);
+  k.f.setAttribute('d', 'M' + orlo.map(([x, y]) => pt(x, y - band)).join('L') + 'L' + orlo.slice().reverse().map(p => pt(...p)).join('L') + 'Z');
 }
 const ro = new ResizeObserver(es => es.forEach(e => {
   const k = cloths.find(k => k.el === e.target); k.w = k.el.offsetWidth; k.h = k.el.offsetHeight; draw(k, 0);
 }));
 const vis = new IntersectionObserver(es => es.forEach(e => { cloths.find(k => k.el === e.target).on = e.isIntersecting; }));
 cloths.forEach(k => { ro.observe(k.el); vis.observe(k.el); });
-if (!still) (function loop(ms) { cloths.forEach(k => k.on && draw(k, ms / 900)); requestAnimationFrame(loop); })(0);
+if (!still) (function loop(ms) {
+  raffica *= .97;
+  cloths.forEach(k => { k.g *= .965; if (k.on) draw(k, ms / 1000); });
+  requestAnimationFrame(loop);
+})(0);
 
 /* Il tuo lenzuolo */
 const ask = document.getElementById('ask'), mine = document.getElementById('mine');
